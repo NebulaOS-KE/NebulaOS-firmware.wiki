@@ -1,22 +1,22 @@
 # Updating a NebulaOS device
 
-**Developer documentation.** Full detail: [`docs/DEVELOPER_UPDATE.md`](https://github.com/coreflake1/NebulaOS-firmware/blob/main/docs/DEVELOPER_UPDATE.md) — this page is a summary.
+Full detail lives in [`docs/DEVELOPER_UPDATE.md`](https://github.com/coreflake1/NebulaOS-firmware/blob/main/docs/DEVELOPER_UPDATE.md) — this page is the short version.
 
-Three distinct concepts — don't conflate them:
+There are two kinds of updates, and it's easy to mix them up:
 
-**A. Component updates** (Klipper, Moonraker) — **`LIVE_HARDWARE_VERIFIED`.** Via Moonraker's own
-Update Manager, backstopped by `nebulaos-update-supervisor.sh` (`S59nebulaos-update-supervisor`),
-which health-checks after an update and can roll a component back. Two real bugs were found and
-fixed during live testing of this path. A Moonraker-venv-versioning gap remains open.
+**Klipper and Moonraker** update through Moonraker's own Update Manager — same as any normal
+Klipper setup — backed by a small supervisor script that health-checks after an update and can roll
+a component back if it breaks. We found and fixed two real bugs testing this live. One open item:
+Moonraker's Python virtualenv isn't independently versioned or rolled back yet.
 
-**B. Whole-image developer update** — **`HISTORICALLY_HARDWARE_VERIFIED`** as a manual operator
-sequence (build → transfer → `flash-spare-slot.sh` → marker flip → reboot; same steps as
-[Developer Install From Stock](Developer-Install-From-Stock)). **There is currently no fully
-automated release discovery, download, or whole-image updater.**
+**The whole OS image** updates manually — same steps as
+[Developer Install From Stock](Developer-Install-From-Stock): build, transfer, `flash-spare-slot.sh`,
+flip the marker, reboot. There's no "check for updates and install" button yet — every step is
+something you run by hand.
 
-**C. Future OTA architecture** — design-only, **not implemented**. See
-[`docs/NEBULAOS_OTA_FLOW.md`](https://github.com/coreflake1/NebulaOS-firmware/blob/main/docs/NEBULAOS_OTA_FLOW.md).
-If an older document describes automated OTA as already working, treat §B as the authoritative
-current state instead.
+There's a design for a more automated update flow down the road (see
+[`docs/NEBULAOS_OTA_FLOW.md`](https://github.com/coreflake1/NebulaOS-firmware/blob/main/docs/NEBULAOS_OTA_FLOW.md)),
+but that's a plan, not something that exists today. If an older doc describes automatic OTA as
+already working, this page is the current, accurate state instead.
 
 See also: [A/B Slot Model](A-B-Slot-Model), [Developer Recovery](Developer-Recovery).

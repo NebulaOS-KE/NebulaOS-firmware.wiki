@@ -1,43 +1,44 @@
 # NebulaOS-firmware
 
-**Role in NebulaOS:** Canonical integration and build repository. Pins exact commits of the three
-component repos (kernel, Klipper, GuppyScreen), fetches them fresh on every build, applies the
-accepted kernel variants, and produces the final flashable rootfs + kernel + app-stack image. This
-is the only one of the five repos that alone produces a complete, flashable NebulaOS image.
+This is where NebulaOS actually gets built — the repo that pins exact versions of the kernel,
+Klipper, and GuppyScreen forks, fetches them fresh, and puts together the whole flashable image. If
+you want the complete OS, this is the repo you want; the other three component repos won't get you
+there on their own.
 
-**Canonical branch:** `main`
+Branch: `main`. Building it is genuinely just:
 
-**Complete OS build:** Yes — `git clone` + `./build.sh` from this repo, nothing else, reproduces
-the current qualified baseline. See [Build From Source](Build-From-Source).
+```sh
+git clone https://github.com/coreflake1/NebulaOS-firmware.git
+cd NebulaOS-firmware
+./build.sh
+```
 
 **Related repos:**
-- [NebulaOS](https://github.com/coreflake1/NebulaOS) — end-user release repo (not a source tree)
+- [NebulaOS](https://github.com/coreflake1/NebulaOS) — where releases actually live
 - [NebulaOS-kernel](https://github.com/coreflake1/NebulaOS-kernel) — Linux 6.6 fork, `openke` branch
 - [NebulaOS-klipper](https://github.com/coreflake1/NebulaOS-klipper) — Klipper runtime fork, `master` branch
 - [NebulaOS-guppyscreen](https://github.com/coreflake1/NebulaOS-guppyscreen) — touchscreen UI fork, `main` branch
 
-**Audience:** Developers and advanced testers. Nothing on this wiki (or in this repo's `docs/`) is a
-consumer installer — every install/flash/recovery procedure documented here exposes raw firmware
-images, A/B boot partitions, and SSH/root access on real hardware.
+This is developer/advanced-testing documentation — expect SSH, root, and raw partitions, not a
+polished installer.
 
 ---
 
-## Navigation
+## Where to go from here
 
 **Building**
-- [Build From Source](Build-From-Source) — the `./build.sh` entry point, what it does, prerequisites
-- [Build Environment](Build-Environment) — the unified `nebulaos-build` container
-- [Build Provenance](Build-Provenance) — identifying exactly what produced a given artifact
+- [Build From Source](Build-From-Source) — the `./build.sh` walkthrough
+- [Build Environment](Build-Environment) — what's actually in the build container
+- [Build Provenance](Build-Provenance) — figuring out what produced a given build
 
-**Installing, updating, recovering a real device**
-- [A/B Slot Model](A-B-Slot-Model) — the partition layout and boot-marker mechanism
-- [Developer Install From Stock](Developer-Install-From-Stock) — first flash onto a device
-- [Developer Update](Developer-Update) — component updates vs. whole-image updates
-- [Developer Recovery](Developer-Recovery) — the recovery ladder, including known limitations
+**Getting NebulaOS onto a real printer**
+- [A/B Slot Model](A-B-Slot-Model) — how the stock/custom partition layout works
+- [Developer Install From Stock](Developer-Install-From-Stock) — first install
+- [Developer Update](Developer-Update) — updating an existing install
+- [Developer Recovery](Developer-Recovery) — what to do if something goes wrong
 
 **Reference**
-- [Repository Map](Repository-Map) — how the five NebulaOS repos relate
+- [Repository Map](Repository-Map) — how the five NebulaOS repos fit together
 
-All of the above are summaries. The tracked docs under this repo's own `docs/` directory are the
-canonical, versioned source of truth — this wiki exists for navigation and quick reference, not as
-a second copy. Where the two ever disagree, the repo wins.
+These pages are quick references — the full versions with all the detail live in this repo's own
+`docs/` folder, which is the real source of truth if the two ever disagree.

@@ -1,23 +1,23 @@
 # Build environment
 
-**Developer documentation.** Full detail: [`docs/NEBULAOS_BUILD_ENVIRONMENT.md`](https://github.com/coreflake1/NebulaOS-firmware/blob/main/docs/NEBULAOS_BUILD_ENVIRONMENT.md) — this page is a summary.
+Full detail lives in [`docs/NEBULAOS_BUILD_ENVIRONMENT.md`](https://github.com/coreflake1/NebulaOS-firmware/blob/main/docs/NEBULAOS_BUILD_ENVIRONMENT.md) — this page is the short version.
 
-Since the Migration A / Final Closure mission (2026-08-15), every build stage — including
-GuppyScreen's MIPS cross-compile — runs inside one unified, digest-pinned image:
-`ghcr.io/coreflake1/nebulaos-build`, pinned by `BUILD_IMAGE_REPO`/`BUILD_IMAGE_DIGEST` in
-`manifests/dependencies.conf`. The image is public and pullable with no authentication.
+As of 2026-08-15, every build stage — including GuppyScreen's MIPS cross-compile — runs inside one
+image: `ghcr.io/coreflake1/nebulaos-build`, pinned by digest in `manifests/dependencies.conf`. It's
+public, so you can pull it without logging into anything.
 
-**Retired (pre-2026-08-15) architecture — do not document these as current:**
-- `pellcorp/k1-bash-build` (nested nested-Docker build container)
-- `ghcr.io/coreflake1/guppydev` (separate GuppyScreen toolchain container)
+Before that, the build used two separate containers — `pellcorp/k1-bash-build` and
+`ghcr.io/coreflake1/guppydev`. Both are retired now; if you see a doc anywhere still describing
+those as current, it's out of date. GuppyScreen's build uses the same Bootlin `mips32el--musl`
+toolchain `guppydev` used to provide, just bundled into the one unified image on its own `PATH`
+entry (`GUPPYSCREEN_TOOLCHAIN_BIN`) instead of a separate container.
 
-GuppyScreen's build now uses the same Bootlin `mips32el--musl` toolchain `guppydev` used to
-provide, bundled into the unified image on a non-default `PATH` entry
-(`GUPPYSCREEN_TOOLCHAIN_BIN`) rather than the image's global `PATH`.
-
-A small number of rare, one-off vendored-dependency **maintenance/re-vendoring scripts** (not part
-of any normal build or CI run) may still reconstruct a Pellcorp-compatible toolchain layout — see
+You might still spot `pellcorp/k1-bash-build` referenced in a handful of GuppyScreen's own
+maintenance scripts — those are for rebuilding a few old third-party libraries with their original
+ABI, and they're not part of any normal build or CI run. See
 [NebulaOS-guppyscreen's Vendored Dependencies page](https://github.com/coreflake1/NebulaOS-guppyscreen/wiki/Vendored-Dependencies)
-for exactly which scripts and why. This is not a current build dependency.
+for the details. Worth knowing this build stack owes a real debt to Pellcorp's earlier K1 toolchain
+work, even though we're not running that specific container anymore — see this repo's own
+[`ACKNOWLEDGEMENTS.md`](https://github.com/coreflake1/NebulaOS-firmware/blob/main/ACKNOWLEDGEMENTS.md).
 
 See also: [Build From Source](Build-From-Source), [Build Provenance](Build-Provenance).
