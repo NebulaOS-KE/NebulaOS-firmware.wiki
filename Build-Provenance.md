@@ -1,28 +1,66 @@
-# Build provenance
+# Figuring out what actually produced a build
 
-Full detail lives in [`docs/BUILD_PROVENANCE.md`](https://github.com/coreflake1/NebulaOS-firmware/blob/main/docs/BUILD_PROVENANCE.md) — this page is the short version.
+Sometimes you need to answer "what exactly went into this `xImage`/`rootfs.squashfs`?" — maybe it's
+a build you just ran, maybe someone handed you a set of files and you want to know where they came
+from.
 
-This answers "what actually produced this `xImage`/`rootfs.squashfs`?" — different from
+This is a different question from
 [`docs/NEBULAOS_RELEASE_ARTIFACT_PROVENANCE.md`](https://github.com/coreflake1/NebulaOS-firmware/blob/main/docs/NEBULAOS_RELEASE_ARTIFACT_PROVENANCE.md),
-which is about third-party stuff (Mainsail's zip, WiFi firmware) rather than the build's own
-identity.
+which is about *third-party* stuff this build pulls in (Mainsail's release zip, WiFi firmware, that
+kind of thing) and whether each of those can be reconstructed from its own upstream. This page is
+about the build's own identity — which commit, which pinned dependencies, which build image made
+this specific output.
 
-Every real build writes `artifacts/buildroot-halley5-v30-image/build-manifest.txt`, which records:
+## `build-manifest.txt`
 
-- When it was built, and which build image produced it (we only started recording the image since 2026-08-15 — before that, a shipped build had no record of which container made it)
-- This repo's own commit, plus the exact commit of every vendored source tree
-- Hashes of the fetched binary artifacts (Mainsail, GuppyScreen, WiFi firmware/CLM/NVRAM, regulatory DB)
-- Hashes of the build config actually used (kernel config, Buildroot config, device tree)
-- Hashes and sizes of the two artifacts that actually get flashed
+Every real build writes `artifacts/buildroot-halley5-v30-image/build-manifest.txt`. This is what
+`scripts/flash-spare-slot.sh` checks transferred artifacts against before it'll write anything to
+real hardware, and it's also the record you'd want if you're trying to reconstruct exactly what a
+given image is without still having the original `vendor/` checkouts around.
 
-`manifests/dependencies.conf`'s `QUALIFIED_BASELINE_TAG` is the one explicit current reference — we
-used to auto-select whatever tag was newest, which turned out to be a real bug, so now it's set
-explicitly.
+Here's what's actually in it:
 
-**Working backward from just the manifest:** check out `git_commit_main`, pull the exact build
-image it names, cross-check every other pin against `manifests/dependencies.conf` **at that
-commit** (not the current tip), then re-run `./build.sh`. You should get something functionally
-identical, though not byte-for-byte — Buildroot and BusyBox both embed their own version/timestamp
-strings, and the toolchain gets rebuilt from source each time.
+| Field | What it tells you |
+|---|---|
+| `built_at` | UTC timestamp of the build |
+| `build_image_repo` / `build_image_digest` | Which build container actually produced this — we only started recording this during Final Closure; before that, a shipped artifact had no record of which factory built it |
+| `git_commit_main` (+ `_dirty`) | This repo's own commit, and whether the tree was clean when it built |
+| `git_commit_kernel`, `git_commit_buildroot`, `git_commit_klipper`, `git_commit_moonraker`, `git_commit_guppyscreen`, `git_commit_pellcorp_creality`, `git_commit_k1_ustreamer`, `git_commit_v4l_utils` (each with `_dirty`) | Exact commit of every vendored source tree |
+| `git_submodules_k1_ustreamer` | Submodule pins inside that vendor tree |
+| `mainsail_zip_sha256`, `guppyscreen_sha256`, `guppybeep_sha256`, `wifi_firmware_sha256`, `wifi_clm_sha256`, `wifi_nvram_sha256`, `regulatory_db_sha256` | Hashes of the fetched/built binary artifacts |
+| `kernel_config_sha256`, `buildroot_config_sha256`, `device_tree_sha256` | Hashes of the actual build configuration used |
+| `xImage_sha256` / `xImage_size`, `rootfs_squashfs_sha256` / `rootfs_squashfs_size` | The two artifacts that actually get flashed |
 
-See also: [Build From Source](Build-From-Source), [A/B Slot Model](A-B-Slot-Model).
+## The qualified baseline
+
+`manifests/dependencies.conf` has one field, `QUALIFIED_BASELINE_TAG`, that names the current
+reference explicitly — it's not "whatever tag happens to be newest." We used to auto-select the
+newest tag, which turned out to be a real bug, so now it's an explicit value.
+`scripts/build/assert-baseline-config.sh` and `scripts/build/baseline-difference-gate.sh` both read
+it and fail loudly (printing exactly what they checked against) if it doesn't point at something
+real.
+
+## Working backward from just the artifacts
+
+If someone hands you a `build-manifest.txt` and nothing else, here's how to reconstruct where it
+came from:
+
+1. Check out `git_commit_main` in `NebulaOS-firmware`.
+2. Pull the exact image named in `build_image_repo`/`build_image_digest` — don't assume it still
+   matches whatever's currently pinned in `manifests/dependencies.conf`, since that value moves
+   forward over time.
+3. Cross-check every other `git_commit_*` field against what `manifests/dependencies.conf` pinned
+   **at that commit** (`git show <git_commit_main>:manifests/dependencies.conf`), not the current
+   tip of the branch.
+4. Re-running `./build.sh` at that exact commit, with that exact image digest, should get you
+   something functionally identical — not byte-for-byte, since Buildroot's own version string,
+   BusyBox's build timestamp, and the fact that the toolchain gets rebuilt from source each time all
+   introduce some expected variation.
+
+## Related pages
+
+- [Build From Source](Build-From-Source) — how to actually produce a build
+- [`docs/NEBULAOS_RELEASE_ARTIFACT_PROVENANCE.md`](https://github.com/coreflake1/NebulaOS-firmware/blob/main/docs/NEBULAOS_RELEASE_ARTIFACT_PROVENANCE.md) — third-party artifact provenance
+- [A/B Slot Model](A-B-Slot-Model) / [Developer Install From Stock](Developer-Install-From-Stock) — what `flash-spare-slot.sh` does with `build-manifest.txt`
+
+*Also tracked as [`docs/BUILD_PROVENANCE.md`](https://github.com/coreflake1/NebulaOS-firmware/blob/main/docs/BUILD_PROVENANCE.md) in the repo.*
